@@ -28,7 +28,7 @@ import com.example.jsp.todoapp.service.TodoService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
-@CrossOrigin(origins ="http://localhost:5173")
+@CrossOrigin(origins ={"http://localhost:5173","https://todofrontend-pink-five.vercel.app"})
 @RestController
 @RequestMapping("/api/todos")
 
