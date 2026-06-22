@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<title>TodoApp</title>
+</head>
+<body>
+ <h1>My TodoList</h1>
+ <p th:if="${successMessage}" th:text="${successMessage}">Success Message here</p>
+ 
+ <hr/><hr/>
+ 
+ <p>
+  Total:<strong th:text="${totalCount}">0</strong>|
+  Active:<strong th:text="${activeCount}">0</strong>|
+  Completed:<strong th:text="${completedCount}">0</strong>|
+  HighPriority:<strong th:text="${highPriorityCount}">0</strong>
+ </p>
+ 
+ <hr/><hr/>
+ <h2>Add new TodoList</h2>
+ <form th:action="@{/todos}" th:object="${newTodo}" method="post">
+   
+   <label for="title">Title</label>
+   
+   <input th:field="*{title}" 
+   type="text" placeholder="What needs to be done?"/>
+   <span th:if="${#fields.hasErrors('title')}" th:errors="*{title}">Title error</span> <br/><br/>
+   
+   <label for="description">Description</label>
+   <input th:field="*{description}" 
+   type="text" placeholder="Optional description"/>
+    
+    <label for="description">Priority</label>
+    
+   <select th:field="*{priority}">
+   <option th:each="p: ${T(com.example.jsp.todoapp.entity.Todoapp.Priority).values()}"
+   th:value="${p}"
+   th:text="${p}"> MEDIUM
+   </option>
+   </select> <br/> <br/>
+   
+   <label for="dueDate">DueDate</label>
+   <input th:field="*{dueDate}" type="date"/> <br/><br/>
+   <br/><br/>
+   <button type="submit">Add Todo</button>
+   
+ </form> <hr/><hr/>
+ <h2>Todos</h2>
+ <p th:if="${#lists.isEmpty(todos)}">No Todos Found!Add One Above</p>
+ <div th:unless="${#lists.isEmpty(todos)}">
+   <div th:each="todo:${todos}" th:classappend="${todo.completed} ? 'done'">
+   
+     <form th:action="@{/todos/{id}/toggle(id=${todo.id})}" method="post">
+       <input type="hidden" name="filter" th:value="${filter}"/>
+       <input type="checkbox"
+       th:checked="${todo.completed}"
+       onchange="this.form.submit()"/>
+     </form>
+     
+     <strong th:text="${todo.title}">Task title</strong>
+     <span th:if="${todo.description!=null and !todo.description.isBlank()}"
+     th:text="${todo.description}">description text</span>
+     
+     <span 
+     th:text="${todo.priority}"
+     th:classappend="${todo.priority.name() == 'HIGH'}    ? 'badge-high'   :
+                            (${todo.priority.name() == 'MEDIUM'} ? 'badge-medium' :
+                                                                    'badge-low')">
+      MEDIUM
+     </span>
+      
+     <span
+      th:if="${todo.dueDate != null
+                    and todo.dueDate.isBefore(#temporals.createToday())
+                    and !todo.completed}">
+       [OVERDUE]
+     </span> 
+     
+     <span th:if="${todo.dueDate != null}">
+            Due: <span th:text="${#temporals.format(todo.dueDate, 'MMM dd, yyyy')}">Jan 01, 2025</span>
+        </span>     
+        <a th:href="@{/todos/{id}/edit(id=${todo.id})}">Edit</a>
+        
+        <form
+            th:action="@{/todos/{id}/delete(id=${todo.id})}"
+            method="post"
+            onsubmit="return confirm('Delete this todo?')">
+            <button type="submit">Delete</button>
+        </form>
+ 
+        <hr/>
+        
+   </div>
+ </div>
+</body>
+</html>
